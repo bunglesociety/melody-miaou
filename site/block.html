@@ -1,0 +1,125 @@
+<style>
+/* Melody Miaou, page bunglesociety.com/melody-miaou: a Squarespace code block (HTML + CSS only, no script).
+   The game's four greens. FR / EN: two radio buttons, CSS only. site/make_site.py wraps this same block into the
+   GitHub Pages home (docs/index.html). */
+@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap");
+html, body, #siteWrapper, #page, main#page, .page-section, .page-section > .section-background, .section-background,
+#footer-sections, #footer-sections .section-background, header#header, header#header .header-background-solid,
+.header-announcement-bar-wrapper { background-color: #e0f8d0 !important; background-image: none !important; }
+header#header a, header#header .header-nav-item a, header#header .header-title a, header#header .header-burger-btn,
+#footer-sections, #footer-sections p, #footer-sections a { color: #081820 !important; }
+header#header .burger-inner > div { background-color: #081820 !important; }
+.mmw { --l: #e0f8d0; --m: #88c070; --d: #306850; --k: #081820; --warm: #a04a2a;
+       background: var(--l); color: var(--k); font: 15px/1.65 "IBM Plex Mono", ui-monospace, Menlo, monospace;
+       padding: 28px clamp(16px, 4vw, 44px) 40px; box-sizing: border-box; text-align: left; max-width: 980px; margin: 0 auto; }
+.mmw *, .mmw *::before, .mmw *::after { box-sizing: border-box; }
+.mmw p, .mmw h1, .mmw h2, .mmw ul, .mmw dl, .mmw dd { margin: 0; padding: 0; color: var(--k); text-transform: none; letter-spacing: normal; }
+.mmw a { color: var(--k); }
+.mmw .px { font-family: "Silkscreen", "IBM Plex Mono", monospace !important; font-weight: 400 !important; letter-spacing: .04em; }
+.mmw input.mmw-l { position: absolute; opacity: 0; pointer-events: none; }
+.mmw .lang { display: flex; justify-content: flex-end; gap: 4px; font-family: "Silkscreen", monospace; font-size: 12px; }
+.mmw .lang label { cursor: pointer; padding: 2px 6px; color: var(--d); }
+.mmw #mmw-fr:checked ~ .lang label[for="mmw-fr"], .mmw #mmw-en:checked ~ .lang label[for="mmw-en"] { color: var(--k); text-decoration: underline; }
+.mmw #mmw-fr:checked ~ * .en, .mmw #mmw-en:checked ~ * .fr { display: none !important; }
+.mmw header { text-align: center; margin: 8px 0 26px; }
+.mmw h1 { font-size: clamp(34px, 8vw, 64px); line-height: 1.05; margin-bottom: 14px; }
+.mmw .tag { max-width: 640px; margin: 0 auto 20px; }
+.mmw .btn { display: inline-block; background: var(--k); color: var(--l) !important; text-decoration: none; padding: 12px 22px;
+            border-radius: 4px; font-family: "Silkscreen", monospace; font-size: 15px; }
+.mmw .btn:hover { background: var(--d); }
+.mmw .small { font-size: 12.5px; color: var(--d); }
+.mmw .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0 30px; }
+.mmw .shots img { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 3px solid var(--k); border-radius: 4px; }
+.mmw h2 { font-size: 18px; margin: 30px 0 10px; }
+.mmw .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+@media (max-width: 680px) { .mmw .two { grid-template-columns: 1fr; } }
+.mmw .card { background: #f0fce8; border: 2px solid var(--m); border-radius: 6px; padding: 14px 16px; }
+.mmw dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
+.mmw dt { font-family: "Silkscreen", monospace; font-size: 13px; padding-top: 2px; }
+.mmw .warn { border-color: var(--warm); }
+.mmw .warn strong { color: var(--warm); }
+.mmw ul { padding-left: 18px; }
+.mmw li { margin: 4px 0; }
+.mmw footer { margin-top: 32px; }
+</style>
+<div class="mmw">
+<input class="mmw-l" type="radio" name="mmw-lang" id="mmw-fr" checked>
+<input class="mmw-l" type="radio" name="mmw-lang" id="mmw-en">
+<div class="lang"><label for="mmw-fr">FR</label><label for="mmw-en">EN</label></div>
+<div>
+<header>
+  <h1 class="px">MELODY<br>MIAOU</h1>
+  <p class="tag fr">Un jeu pour le M-VAVE FM-1, imaginé par Théo et fait avec son père, Alexis Arakis. Un chat traverse une île des mélodies : les oiseaux chantent, tu rejoues sur le clavier, et le chemin s'ouvre.</p>
+  <p class="tag en">A game for the M-VAVE FM-1, imagined by Théo and made with his father, Alexis Arakis. A cat crosses an island of melodies: the birds sing, you play them back on the keys, and the way opens.</p>
+  <a class="btn fr" href="https://bunglesociety.github.io/melody-miaou/install/" target="_blank" rel="noopener">Installer sur le FM-1</a>
+  <a class="btn en" href="https://bunglesociety.github.io/melody-miaou/install/" target="_blank" rel="noopener">Install on the FM-1</a>
+  <p class="small fr" style="margin-top:10px">Gratuit et libre · version 2.8.2 bêta · anciens FM-1 seulement · dans Chrome ou Edge, sur un ordinateur</p>
+  <p class="small en" style="margin-top:10px">Free and open · version 2.8.2 beta · older FM-1 units only · in Chrome or Edge, on a computer</p>
+</header>
+
+<div class="shots">
+  <img src="https://bunglesociety.github.io/melody-miaou/img/title.png" alt="Melody Miaou">
+  <img src="https://bunglesociety.github.io/melody-miaou/img/bird.png" alt="">
+  <img src="https://bunglesociety.github.io/melody-miaou/img/boss.png" alt="">
+  <img src="https://bunglesociety.github.io/melody-miaou/img/studio.png" alt="">
+</div>
+
+<div class="two">
+  <div>
+    <h2 class="px fr">Le jeu</h2><h2 class="px en">The game</h2>
+    <p class="fr">L'île vue de dessus, écran par écran, en quatre verts rétro. Six régions : les îles, le port, la montagne, les jardins, la ville de nuit, la lune. Des oiseaux ferment les passages : ils chantent, les touches du FM-1 s'allument, tu rejoues et ils s'envolent. Le dernier oiseau de chaque région t'apprend un style, un accord de trois touches (GROOVE, ROCK, PUNK, DISCO, TECHNO, HIP-HOP) : le chat s'habille, danse, et ouvre l'eau, la falaise ou le brouillard. Chaque région finit par un boss musical, battu en battle de danse. Six partitions sont cachées en chemin. Trois difficultés, en français ou en anglais.</p>
+    <p class="en">The island seen from above, screen by screen, in four retro greens. Six regions: the islands, the port, the mountain, the gardens, the town at night, the moon. Birds close the ways: they sing, the FM-1's keys light up, you play it back and they fly off. The last bird of each region teaches you a style, a three-key chord (GROOVE, ROCK, PUNK, DISCO, TECHNO, HIP-HOP): the cat dresses up, dances, and opens the water, the cliff or the fog. Each region ends with a musical boss, beaten in a dance battle. Six scores are hidden on the way. Three difficulty levels, in French or English.</p>
+  </div>
+  <div>
+    <h2 class="px fr">Le studio</h2><h2 class="px en">The studio</h2>
+    <p class="fr">Sur l'écran titre, STUDIO : un vrai séquenceur 4 pistes (mélodie, accords, basse, batterie) sur une puce 8 bits, jusqu'à 64 pas, 4 chansons, des styles reggae de l'île aux pirates. Une chanson peut devenir la musique d'une région ou d'un boss, ou l'accord d'un style. Il suit l'horloge MIDI d'un EP-40 ou d'un logiciel de musique.</p>
+    <p class="en">On the title screen, STUDIO: a real 4-track sequencer (lead, chords, bass, drums) on an 8-bit chip, up to 64 steps, 4 songs, pirate-island reggae styles. A song can become the music of a region or a boss, or a style's chord. It follows the MIDI clock of an EP-40 or a DAW.</p>
+  </div>
+</div>
+
+<h2 class="px fr">Les commandes</h2><h2 class="px en">The controls</h2>
+<div class="card">
+<dl class="fr">
+  <dt>K1 · K2</dt><dd>le chat marche : gauche / droite, haut / bas</dd>
+  <dt>TOUCHES</dt><dd>les mélodies des oiseaux, les accords des styles</dd>
+  <dt>PLAY</dt><dd>l'oiseau rechante</dd>
+  <dt>K4</dt><dd>fait entendre un style appris</dd>
+  <dt>SEQ</dt><dd>le carnet : MES STYLES</dd>
+  <dt>SAVE</dt><dd>garde la partie (elle se garde aussi toute seule)</dd>
+  <dt>HOME</dt><dd>maintenu : l'écran titre ; ENV : les options</dd>
+</dl>
+<dl class="en">
+  <dt>K1 · K2</dt><dd>the cat walks: left / right, up / down</dd>
+  <dt>KEYS</dt><dd>the birds' melodies, the styles' chords</dd>
+  <dt>PLAY</dt><dd>the bird sings again</dd>
+  <dt>K4</dt><dd>hear a style you have learnt</dd>
+  <dt>SEQ</dt><dd>the book: MY STYLES</dd>
+  <dt>SAVE</dt><dd>keeps the game (it also keeps itself)</dd>
+  <dt>HOME</dt><dd>held: the title; ENV: the options</dd>
+</dl>
+<p class="small fr" style="margin-top:10px">Le mode d'emploi complet, studio compris, est sur la page d'installation.</p>
+<p class="small en" style="margin-top:10px">The full guide, studio included, is on the install page.</p>
+</div>
+
+<h2 class="px fr">À lire avant</h2><h2 class="px en">Read first</h2>
+<div class="card warn">
+<ul class="fr">
+  <li><strong>Anciens FM-1 seulement.</strong> Pas compatible avec les FM-1 à nouvelle puce (logo M-VAVE imprimé sur la face avant) : non testé dessus, les sauvegardes peuvent s'y perdre et le FM-1 peut rester bloqué jusqu'à un sauvetage par USB.</li>
+  <li>L'installation remplace le firmware M-VAVE : ses presets sont perdus.</li>
+  <li>Pour revenir au firmware officiel : l'outil de mise à jour de M-VAVE. Ses réglages peuvent être à refaire ensuite, comme avec les autres firmwares basés sur Felucca.</li>
+  <li>Bêta non officielle, sans garantie : tu l'installes à tes risques.</li>
+</ul>
+<ul class="en">
+  <li><strong>Older FM-1 units only.</strong> Not compatible with new-chip FM-1 units (the M-VAVE logo printed on the front): untested there, saves may be lost and the FM-1 may stay stuck until a USB rescue.</li>
+  <li>Installing replaces the M-VAVE firmware: its presets are lost.</li>
+  <li>To go back to the official firmware: M-VAVE's updater. Its settings may need setting again, as with the other Felucca-based firmwares.</li>
+  <li>Unofficial beta, no warranty: you install it at your own risk.</li>
+</ul>
+</div>
+
+<footer class="small">
+  <p class="fr">Imaginé par Théo, fait avec Alexis Arakis (<a href="https://www.youtube.com/@bunglesociety" target="_blank" rel="noopener">Bungle Society</a>). Musique d'Alexis Arakis, hors GPL. Code libre GPL-3.0 : <a href="https://github.com/bunglesociety/melody-miaou" target="_blank" rel="noopener">github.com/bunglesociety/melody-miaou</a>. Basé sur Felucca de Leo Kuroshita (Hügelton Instruments). M-VAVE et FM-1 sont des marques de leurs propriétaires ; Melody Miaou n'est ni fait ni soutenu par M-VAVE ou Hügelton Instruments.</p>
+  <p class="en">Imagined by Théo, made with Alexis Arakis (<a href="https://www.youtube.com/@bunglesociety" target="_blank" rel="noopener">Bungle Society</a>). Music by Alexis Arakis, not under the GPL. Free code, GPL-3.0: <a href="https://github.com/bunglesociety/melody-miaou" target="_blank" rel="noopener">github.com/bunglesociety/melody-miaou</a>. Based on Felucca by Leo Kuroshita (Hügelton Instruments). M-VAVE and FM-1 are trademarks of their owners; Melody Miaou is not made or supported by M-VAVE or Hügelton Instruments.</p>
+</footer>
+</div>
+</div>

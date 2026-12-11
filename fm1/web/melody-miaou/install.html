@@ -1,0 +1,378 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments (the installer: Felucca's web/fm1ota.js, fm1pkg.js)
+     Copyright (C) 2026 Alexis Arakis (Bungle Society) (Melody Miaou)
+     The installer of Melody Miaou for the M-VAVE FM-1. tools/make_mm_installer.py (one file to open from
+     the disk: the package inside) fills in the library (fm1pkg.js, fm1ota.js), the metadata and the picture. Chrome or
+     Edge (Web MIDI with SysEx). Back to the official firmware: M-VAVE's own updater (no stock file here). -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melody Miaou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  /* the game's paper, its ink, the garden's greens, the bird's blue */
+  :root { --bg: #dccaa4; --grain: #d2be97; --panel: #e6d6b4; --ink: #4a3828; --dim: #7d6850; --green: #5f9a4c; --warm: #3f6fae;
+          --shadow: rgba(74, 56, 40, .28); --bar: #cbb68e; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #232040; --grain: #1f1c3a; --panel: #2c2850; --ink: #e6d6b2; --dim: #a59ebd; --green: #8fb07a;
+                                      --warm: #e09a76; --shadow: rgba(0, 0, 0, .45); --bar: #3a3560; }
+  }
+  :root[data-theme="dark"] { --bg: #232040; --grain: #1f1c3a; --panel: #2c2850; --ink: #e6d6b2; --dim: #a59ebd; --green: #8fb07a;
+                             --warm: #e09a76; --shadow: rgba(0, 0, 0, .45); --bar: #3a3560; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background-color: var(--bg); color: var(--ink); }
+  body { font: 15px/1.6 "IBM Plex Mono", ui-monospace, Menlo, monospace; padding: 0 16px 56px;
+         background-image: radial-gradient(var(--grain) 1px, transparent 1.2px); background-size: 7px 7px; }
+  .px { font-family: "Silkscreen", "IBM Plex Mono", monospace; letter-spacing: .04em; font-weight: 400; }
+  main { max-width: 660px; margin: 0 auto; padding-top: 26px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .top a { color: var(--dim); text-decoration: none; font-size: 13px; }
+  .lang { font-family: "Silkscreen", monospace; font-size: 12px; color: var(--dim); }
+  .lang a { color: var(--dim); cursor: pointer; padding: 2px 4px; text-decoration: none; }
+  .lang a.on { color: var(--ink); text-decoration: underline; }
+  .head { display: grid; grid-template-columns: 1fr 150px; gap: 22px; align-items: end; margin: 18px 0 22px; }
+  @media (max-width: 520px) { .head { grid-template-columns: 1fr 104px; gap: 14px; } }
+  h1 { font-size: clamp(26px, 6vw, 34px); line-height: 1.05; margin: 0 0 8px; }
+  .tag { color: var(--dim); margin: 0; }
+  .screen { background: #1d1b18; padding: 8px; border-radius: 8px; box-shadow: 5px 5px 0 var(--shadow); }
+  img.map { display: block; width: 100%; height: auto; margin: 6px 0 14px; border-radius: 6px; }
+  .screen img { display: block; width: 100%; height: auto; aspect-ratio: 1; image-rendering: pixelated; }
+  .box { background: var(--panel); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--shadow); padding: 18px 20px; margin-bottom: 22px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  ol.steps { margin: 0; padding-left: 22px; }
+  ol.steps li { margin: 5px 0; }
+  button { font-family: "Silkscreen", monospace; font-size: 15px; letter-spacing: .04em; background: var(--ink); color: var(--bg);
+           border: 0; padding: 12px 20px; cursor: pointer; box-shadow: 4px 4px 0 var(--shadow); margin: 14px 12px 0 0; }
+  button.ghost { background: transparent; color: var(--ink); outline: 3px solid var(--ink); outline-offset: -3px; box-shadow: none; }
+  button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--shadow); }
+  button:disabled { opacity: .35; cursor: default; transform: none; }
+  button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+  .bar { height: 10px; background: var(--bar); margin-top: 16px; display: flex; gap: 2px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s; }
+  #status { margin-top: 12px; min-height: 1.6em; font-weight: 600; }
+  #status.bad { color: var(--warm); }
+  #who { margin: 10px 0 0; color: var(--dim); }
+  details { margin-top: 10px; font-size: 12px; color: var(--dim); }
+  details.back summary { font-family: "Silkscreen", monospace; font-size: 14px; color: var(--ink); cursor: pointer; }
+  pre { white-space: pre-wrap; font-size: 11.5px; margin: 6px 0 0; max-height: 180px; overflow: auto; }
+  input[type=file] { font: inherit; font-size: 13px; margin-top: 8px; max-width: 100%; color: var(--ink); }
+  .after { display: block; }
+  .after.on { display: block; }
+  .warn { border-color: var(--warm); }
+  .warn h2 { color: var(--warm); }
+  dl.ctl { display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 14px; margin: 0; font-size: 13.5px; }
+  @media (max-width: 520px) { dl.ctl { grid-template-columns: 1fr; } dl.ctl dd { margin-bottom: 6px; } }
+  dl.ctl dt { font-family: "Silkscreen", monospace; font-size: 12.5px; }
+  dl.ctl dd { margin: 0; }
+  .small { font-size: 12.5px; color: var(--dim); }
+  .small a, .box a { color: inherit; }
+  p { margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="https://bunglesociety.com" class="px" id="home">← BUNGLE SOCIETY</a><div class="lang"><a data-lang="fr">FR</a>/<a data-lang="en">EN</a></div></div>
+  <div class="head">
+    <div><h1 class="px" data-t="title"></h1><p class="tag" data-t="tag"></p></div>
+    <div class="screen"><img src="/*HERO*/" alt="" width="240" height="240"></div>
+  </div>
+
+  <div class="box">
+    <h2 class="px" data-t="h1"></h2>
+    <ol class="steps"><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+    <button id="check" class="ghost" data-t="check"></button>
+    <p id="who"></p>
+  </div>
+
+  <div class="box">
+    <h2 class="px" data-t="h2"></h2>
+    <p data-t="s4"></p>
+    <button id="go" disabled data-t="install"></button>
+    <div class="bar"><i id="bar"></i></div>
+    <p id="status"></p>
+    <details><summary data-t="details"></summary><pre id="log"></pre></details>
+  </div>
+
+  <div class="box after" id="after">
+    <h2 class="px" data-t="nextTitle"></h2>
+    <p data-t="next1"></p>
+    <dl class="ctl">
+      <dt data-t="c1t"></dt><dd data-t="c1"></dd>
+      <dt data-t="c2t"></dt><dd data-t="c2"></dd>
+      <dt data-t="c3t"></dt><dd data-t="c3"></dd>
+      <dt data-t="c4t"></dt><dd data-t="c4"></dd>
+      <dt data-t="c5t"></dt><dd data-t="c5"></dd>
+      <dt data-t="c6t"></dt><dd data-t="c6"></dd>
+      <dt data-t="c7t"></dt><dd data-t="c7"></dd>
+      <dt data-t="c8t"></dt><dd data-t="c8"></dd>
+      <dt data-t="c9t"></dt><dd data-t="c9"></dd>
+      <dt data-t="c10t"></dt><dd data-t="c10"></dd>
+      <dt data-t="c11t"></dt><dd data-t="c11"></dd>
+    </dl>
+  </div>
+
+  <div class="box warn">
+    <h2 class="px" data-t="riskTitle"></h2>
+    <p><strong data-t="chip"></strong></p>
+    <p data-t="beta"></p>
+    <p class="small" data-t="presets"></p>
+    <p class="small"><span data-t="back"></span> <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">www.m-vave.com/download</a></p>
+    <p class="small"><span data-t="brick"></span>
+      <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a></p>
+  </div>
+
+  <p class="small">Melody Miaou, imagined by Théo, made with his father Alexis Arakis, <a href="https://bunglesociety.com" target="_blank" rel="noopener">Bungle Society</a>.
+    <span data-t="based"></span> Felucca by Leo Kuroshita (@kurogedelic), <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments</a>.<br>
+    Music: Alexis Arakis, the title theme and his album "Evolving still frame" (not under the GPL, see MUSIC.md). Font: Silkscreen (SIL OFL 1.1). The package holds three JieLi AC79 SDK files (Apache-2.0).<br>
+    M-VAVE and FM-1 are trademarks of their respective owners. <span data-t="notmvave"></span><br>
+    <span data-t="license"></span> <a href="https://github.com/bunglesociety/melody-miaou" target="_blank" rel="noopener">github.com/bunglesociety/melody-miaou</a></p>
+</main>
+<script>
+/*LIB*/
+const $ = (id) => document.getElementById(id);
+const TEXT = {
+  fr: {
+    title: "Melody Miaou",
+    tag: "Un jeu pour le M-VAVE FM-1, imaginé par Théo. L'île des mélodies vue de dessus, écran par écran, en quatre verts rétro : six régions (les îles, le port, la montagne, les jardins, la ville de nuit, la lune), chacune avec son boss musical. Des oiseaux ferment les passages : ils chantent, les touches s'allument, rejoue et ils s'envolent. La musique vient de l'album « Evolving still frame » d'Alexis Arakis, jouée sur une puce 8 bits.",
+    h1: "1. Brancher",
+    s1: "Ouvre cette page dans Chrome ou Edge, sur un ordinateur (pas Safari, pas Firefox, pas de téléphone).",
+    s2: "Branche le FM-1 directement à l'ordinateur avec un câble USB de données (pas de hub). Allume-le.",
+    s3: "Ferme les autres logiciels qui utilisent le MIDI (ton logiciel de musique, l'app M-VAVE…).",
+    check: "Lire le FM-1",
+    h2: "2. Installer",
+    s4: "Clique Installer, autorise le MIDI quand Chrome le demande, et ne débranche rien jusqu'à « Terminé » (environ 2 minutes). Le FM-1 redémarre tout seul.",
+    install: "Installer",
+    details: "Détails techniques",
+    nextTitle: "Et maintenant ?",
+    next1: "Le FM-1 redémarre sur l'écran titre de Melody Miaou. Joue une note pour commencer.",
+    c1t: "K1 · K2",
+    c1: "Le chat marche d'une case par cran : K1 à gauche / à droite, K2 en haut / en bas (dans le sens des aiguilles : en haut). SELECT fait comme K1, ALGORITHM comme K2.",
+    c2t: "LES OISEAUX",
+    c2: "Près d'un oiseau, il chante sa mélodie et les touches s'allument en même temps. Rejoue-la : il s'envole et le passage s'ouvre. Les fausses notes font le va-et-vient entre les murs : touché, le chat reprend l'écran depuis sa porte.",
+    c3t: "PLAY · K4",
+    c3: "PLAY : l'oiseau rechante. K4 : fait entendre un de tes styles, son accord s'allume ; pour le lancer, joue l'accord au clavier.",
+    c4t: "LES STYLES",
+    c4: "Le dernier oiseau de chaque région apprend un style, un accord de trois touches : GROOVE, ROCK, PUNK, DISCO, TECHNO, HIP-HOP. Joué n'importe où, le chat s'habille et danse ; près des deux poteaux d'un passage, il l'ouvre (l'eau, la falaise, les ronces, le brouillard, le ravin). Les boss : une battle de danse, le boss danse une phrase, tu la rejoues (3 phrases au premier, jusqu'à 7 sur la lune) ; à la fin, ton style l'achève.",
+    c5t: "SEQ",
+    c5: "Le carnet : MES STYLES (K1 choisit, PLAY fait écouter, l'accord pour l'apprendre). SEQ ou HOME pour revenir.",
+    c6t: "PRESETS",
+    c6: "Le son (PRESETS) : CARRÉ, FIN, FLÛTE, sur la puce 8 bits.",
+    c7t: "HOME",
+    c7: "Maintenu : l'écran titre. Là : CONTINUER, NOUVEAU ou STUDIO (K1), une touche lance ; ENV : les options (difficulté, volume de la musique, volume de la mélodie, langue, TOUT EFFACER : garder une touche 3 secondes efface la partie, les 4 chansons et remet les options). FACILE : après une erreur, les touches s'allument une à une et attendent, un boss reprend la phrase ratée. NORMAL : l'oiseau rechante, un boss reprend à la première phrase. DIFFICILE : comme NORMAL, avec 3 vies (des têtes de chat) et GAME OVER.",
+    c8t: "SAVE · MASTER",
+    c8: "La partie se garde toute seule quand la musique change (une nouvelle région, un boss) et quand on laisse le jeu quelques secondes. SAVE la garde tout de suite. Le volume.",
+    c9t: "STUDIO",
+    c9: "Sur l'écran titre, choisis STUDIO : le vrai séquenceur de Felucca, sur la puce 8 bits. Quatre pistes : M la mélodie, A les accords, B la basse, T la batterie. REC change ce que font les touches : JOUE (elles sonnent, rien n'est écrit), PAS (une touche, ou un accord sur A, écrit le pas sous le curseur et avance), REC (elles s'écrivent pendant que ça joue, une touche tenue fait une note longue). K1 le pas, K2 la piste. Note longue en PAS : garde la touche et tourne K1, ou ENV allonge la note d'avant d'un pas. EDIT efface le pas, SCL deux fois la piste, SEQ la longueur (16, 32, 48, 64 pas, une page de 16 par écran, les carrés en bas montrent la page). K3 le tempo (au BPM près), K4 un style reggae de l'île aux pirates (ONE DROP, ROCKERS, STEPPERS, DUB, SKA, CALYPSO) qui remplace tout : une mélodie, des accords et une basse sur quatre mesures, une mesure de batterie, et son tempo, PRESETS le son de la piste. PLAY joue, SAVE garde la chanson, ARP passe à la suivante (4 chansons). GLO : cette chanson va dans le jeu ; OCT - / OCT + choisissent : la musique d'une région, la musique d'un boss, ou l'accord d'un miaor (le premier accord de la piste A), ou les miaors d'origine ; SAVE confirme, un autre bouton annule. HOME maintenu : la chanson est gardée, retour au titre.",
+    c10t: "EP-40 · MIDI",
+    c10: "Le studio suit une horloge MIDI tout seul : relie la sortie MIDI de l'EP-40 (mini-jack TRS) à l'entrée TRS du FM-1 et active l'envoi de l'horloge MIDI dans les réglages système de l'EP-40 : il lance le studio et donne le tempo. Par USB, il suit aussi un logiciel de musique, et ses notes sortent en MIDI.",
+    c11t: "PARTITIONS",
+    c11: "Six partitions sont cachées dans l'île, une par région, au bout d'un détour. Chacune ajoute un son au studio (VOIX A, VOIX O, ORGUE, CREUX, BZZZ), la dernière le thème du jeu comme style (K4 dans le studio). Elles restent trouvées, même après une nouvelle installation.",
+    riskTitle: "À lire avant",
+    chip: "Anciens FM-1 seulement. Melody Miaou n'est pas compatible avec les FM-1 à nouvelle puce (ceux avec le logo M-VAVE sur la face avant) : il n'a pas été testé dessus, les sauvegardes peuvent s'y perdre et le FM-1 peut rester bloqué jusqu'à un sauvetage par USB. Si ton FM-1 a le logo M-VAVE devant, ne l'installe pas.",
+    beta: "Melody Miaou est une version bêta, non officielle. Elle peut avoir des bugs. Tu l'installes à tes risques : l'auteur ne peut pas être tenu responsable d'un problème sur ton FM-1.",
+    presets: "L'installation remplace le firmware M-VAVE : les presets que tu as faits avec le firmware d'origine sont perdus, et on ne peut pas les exporter avant.",
+    back: "Pour revenir au firmware officiel : l'outil de mise à jour de M-VAVE (Downloads), avec le firmware officiel du FM-1. Ses réglages peuvent être à refaire ensuite, comme avec les autres firmwares basés sur Felucca.",
+    brick: "Si une installation échoue et que le FM-1 ne démarre plus, il faut un Transporter pour le récupérer :",
+    confirm: "Installer Melody Miaou sur le FM-1 ? Les presets du firmware d'origine seront perdus.",
+    based: "Basé sur",
+    license: "Logiciel libre GPL-3.0, sans garantie. Code source :",
+    notmvave: "Melody Miaou n'est ni fait ni soutenu par M-VAVE ou Hügelton Instruments.",
+    nomidi: "Ce navigateur ne peut pas le faire. Ouvre la page dans Chrome ou Edge.",
+    loadfail: "Impossible de charger : ",
+    ready: "Prêt : Melody Miaou ",
+    start: "Le FM-1 répond, on commence",
+    verify: "Vérification",
+    loader: "Passage en mode mise à jour",
+    write: "Écriture… ne débranche pas",
+    reboot: "Redémarrage",
+    done: "Terminé. Le chat t'attend.",
+    stopped: "Arrêté. Rebranche le câble USB et clique encore sur Installer : l'écriture reprend.",
+    error: "Erreur : ",
+    denied: "Le MIDI (SysEx) n'a pas été autorisé. Autorise le MIDI dans les réglages du site (à gauche de l'adresse) et clique encore.",
+    notfound: "FM-1 introuvable. Vérifie le câble USB (un câble de données), ferme les autres apps MIDI, et clique encore.",
+    model: "L'appareil branché n'est pas un FM-1 : rien n'a été écrit.",
+    lost: "La connexion USB a été perdue. Rebranche et clique encore sur Installer.",
+    noloader: "Le FM-1 en mode mise à jour est introuvable. Rebranche le câble USB et clique encore (il reste en mode mise à jour jusqu'à la fin).",
+    noreturn: "Le FM-1 n'est pas revenu. Éteins-le et rallume-le.",
+    mismatch: "Écrit, mais le FM-1 annonce une autre version : ",
+    badpkg: "Le fichier à installer est abîmé. Recharge la page.",
+    leave: "Écriture en cours. Ne ferme pas la page.",
+    whoOta: " : le FM-1 est en mode mise à jour. Clique Installer pour finir l'écriture.",
+    whoMine: " : Melody Miaou est installé.",
+    whoFm1: " : un FM-1. Prêt pour l'installation.",
+    whoOther: " : ce n'est pas un FM-1, cette page n'écrira rien dessus.",
+  },
+  en: {
+    title: "Melody Miaou",
+    tag: "A game for the M-VAVE FM-1, imagined by Théo. The island of melodies seen from above, screen by screen, in four retro greens: six regions (the islands, the port, the mountain, the gardens, the town at night, the moon), each with its musical boss. Birds close the ways: they sing, the keys light up, play it back and they fly off. The music comes from Alexis Arakis's album \"Evolving still frame\", played on an 8-bit chip.",
+    h1: "1. Connect",
+    s1: "Open this page in Chrome or Edge, on a computer (not Safari, not Firefox, not a phone).",
+    s2: "Connect the FM-1 straight to the computer with a USB data cable (no hub). Switch it on.",
+    s3: "Close other apps that use MIDI (your DAW, the M-VAVE app…).",
+    check: "Read the FM-1",
+    h2: "2. Install",
+    s4: "Click Install, allow MIDI when Chrome asks, and unplug nothing until \"Done\" (about 2 minutes). The FM-1 restarts by itself.",
+    install: "Install",
+    details: "Technical details",
+    nextTitle: "What now?",
+    next1: "The FM-1 restarts on Melody Miaou's title screen. Play a note to begin.",
+    c1t: "K1 · K2",
+    c1: "The cat walks a tile a notch: K1 left / right, K2 up / down (clockwise: up). SELECT does as K1, ALGORITHM as K2.",
+    c2t: "THE BIRDS",
+    c2: "Near a bird, it sings its tune and the keys light up as it goes. Play it back: it flies off and the way opens. The wrong notes walk to and fro between the walls: touched, the cat starts the screen again from its door.",
+    c3t: "PLAY · K4",
+    c3: "PLAY: the bird sings again. K4: lets you hear one of your styles, its chord lights up; to cast it, play the chord on the keys.",
+    c4t: "THE STYLES",
+    c4: "The last bird of each region teaches a style, a three-key chord: GROOVE, ROCK, PUNK, DISCO, TECHNO, HIP-HOP. Played anywhere, the cat dresses up and dances; by the two posts of a crossing, it opens it (water, cliff, brambles, fog, ravine). The bosses: a dance battle, the boss dances a phrase, you play it back (3 phrases at the first, up to 7 on the moon); at the end, your style finishes it.",
+    c5t: "SEQ",
+    c5: "The book: MY STYLES (K1 chooses, PLAY plays it, the chord to learn it). SEQ or HOME to go back.",
+    c6t: "PRESETS",
+    c6: "The sound (PRESETS): SQUARE, THIN, FLUTE, on the 8-bit chip.",
+    c7t: "HOME",
+    c7: "Held: the title screen. There: CONTINUE, NEW or STUDIO (K1), a key starts; ENV: the options (difficulty, music level, melody level, language, ERASE ALL: hold a key 3 seconds to erase the game, the 4 songs and reset the options). EASY: after a miss, the keys light up one by one and wait, a boss takes the missed phrase again. NORMAL: the bird sings again, a boss starts over from the first phrase. HARD: as NORMAL, with 3 lives (cat heads) and GAME OVER.",
+    c8t: "SAVE · MASTER",
+    c8: "The game keeps itself when the music changes (a new region, a boss) and when left alone a few seconds. SAVE keeps it at once. The volume.",
+    c9t: "STUDIO",
+    c9: "On the title screen, pick STUDIO: Felucca's real sequencer, on the 8-bit chip. Four tracks: L lead, C chords, B bass, D drums. REC changes what the keys do: JAM (they sound, nothing is written), STEP (a key, or a chord on C, writes the step under the cursor and moves on), REC (they are written as it plays, a key held makes a long note). K1 the step, K2 the track. A long note in STEP: hold the key and turn K1, or ENV makes the note before one step longer. EDIT clears the step, SCL twice the track, SEQ the length (16, 32, 48, 64 steps, a page of 16 per screen, the squares at the bottom show the page). K3 the tempo (to the BPM), K4 a pirate-island reggae style (ONE DROP, ROCKERS, STEPPERS, DUB, SKA, CALYPSO) that replaces everything: a tune, chords and bass over four bars, a bar of drums, and its tempo, PRESETS the track's sound. PLAY plays, SAVE keeps the song, ARP goes to the next (4 songs). GLO: this song goes into the game; OCT - / OCT + choose: a region's music, a boss's music, or a miaor's chord (the first chord of track A), or the miaors as before; SAVE confirms, any other button cancels. HOME held: the song is kept, back to the title.",
+    c10t: "EP-40 · MIDI",
+    c10: "The studio follows a MIDI clock by itself: link the EP-40's MIDI out (TRS mini-jack) to the FM-1's TRS input and turn on MIDI clock out in the EP-40's system settings: it starts the studio and sets the tempo. Over USB it also follows a DAW, and its notes go out as MIDI.",
+    c11t: "SCORES",
+    c11: "Six scores are hidden on the island, one a region, off the beaten path. Each adds a sound to the studio (named on screen VOIX A, VOIX O, ORGUE, CREUX, BZZZ), the last one the game's theme as a style (K4 in the studio). Found ones stay found, even after a new install.",
+    riskTitle: "Read this first",
+    chip: "Older FM-1 units only. Melody Miaou is not compatible with new-chip FM-1 units (the ones with the M-VAVE logo on the front): it has not been tested on them, saves may be lost and the FM-1 may get stuck until a USB rescue. If your FM-1 has the M-VAVE logo on the front, do not install it.",
+    beta: "Melody Miaou is an unofficial beta. It may have bugs. You install it at your own risk: the author cannot be held responsible for any problem with your FM-1.",
+    presets: "Installing replaces the M-VAVE firmware: the presets you made with the original firmware are lost, and they cannot be exported first.",
+    back: "To go back to the official firmware: M-VAVE's updater (Downloads), with the official FM-1 firmware. Its settings may need setting again afterwards, as with the other Felucca-based firmwares.",
+    brick: "If an install fails and the FM-1 no longer starts, recovering it needs a Transporter:",
+    confirm: "Install Melody Miaou on the FM-1? The original firmware's presets will be lost.",
+    based: "Based on",
+    license: "Free software, GPL-3.0, no warranty. Source:",
+    notmvave: "Melody Miaou is not made or supported by M-VAVE or Hügelton Instruments.",
+    nomidi: "This browser cannot do it. Open the page in Chrome or Edge.",
+    loadfail: "Could not load: ",
+    ready: "Ready: Melody Miaou ",
+    start: "The FM-1 answers, starting",
+    verify: "Verifying",
+    loader: "Switching to update mode",
+    write: "Writing… do not unplug",
+    reboot: "Restarting",
+    done: "Done. The cat is waiting for you.",
+    stopped: "Stopped. Replug the USB cable and click Install again: the writing resumes.",
+    error: "Error: ",
+    denied: "MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (left of the address) and click again.",
+    notfound: "FM-1 not found. Check the USB cable (a data cable), close other MIDI apps, and click again.",
+    model: "The connected device is not an FM-1: nothing was written.",
+    lost: "The USB connection was lost. Replug it and click Install again.",
+    noloader: "The FM-1 in update mode was not found. Replug the USB cable and click again (it stays in update mode until it is finished).",
+    noreturn: "The FM-1 did not come back. Switch it off and on.",
+    mismatch: "Written, but the FM-1 reports another version: ",
+    badpkg: "The file to install is damaged. Reload the page.",
+    leave: "Writing. Do not close the page.",
+    whoOta: ": the FM-1 is in update mode. Click Install to finish the writing.",
+    whoMine: ": Melody Miaou is installed.",
+    whoFm1: ": an FM-1. Ready to install.",
+    whoOther: ": not an FM-1, this page will write nothing to it.",
+  },
+};
+let lang = (() => { try { return localStorage.getItem("mmlang"); } catch (e) { return null; } })() || ((navigator.language || "en").toLowerCase().startsWith("fr") ? "fr" : "en");
+if (!TEXT[lang]) lang = "en";
+const t = (k) => TEXT[lang][k];
+let lastKey = null, lastArg = "", lastBad = false, whoKey = null, whoId = "";
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll("[data-lang]").forEach((a) => a.classList.toggle("on", a.dataset.lang === lang));
+  if (lastKey) sayK(lastKey, lastArg, lastBad);
+  if (whoKey) $("who").textContent = whoId + t(whoKey);
+}
+document.querySelectorAll("[data-lang]").forEach((a) => a.addEventListener("click", () => { lang = a.dataset.lang; try { localStorage.setItem("mmlang", lang); } catch (e) {} applyLang(); }));
+const sayK = (k, arg = "", bad = false) => { lastKey = k; lastArg = arg; lastBad = bad; $("status").textContent = t(k) + arg; $("status").className = bad ? "bad" : ""; };
+const log = (s) => { $("log").textContent += s + "\n"; };
+const bar = (f) => { $("bar").style.width = `${Math.max(0, Math.min(100, f))}%`; };
+const meta = /*META*/;
+
+applyLang();
+let image = null, busy = false;
+const lock = (on) => { busy = on; $("go").disabled = on || !image; $("check").disabled = on; };
+window.addEventListener("beforeunload", (e) => { if (busy) { e.preventDefault(); e.returnValue = t("leave"); } });
+
+(async () => {
+  if (!navigator.requestMIDIAccess) { sayK("nomidi", "", true); return; }
+  try {
+    let pkg;
+    if (meta.b64) pkg = Uint8Array.from(atob(meta.b64), (c) => c.charCodeAt(0));
+    else {
+      const r = await fetch(meta.pkg);
+      if (!r.ok) throw new Error(`${meta.pkg}: HTTP ${r.status}`);
+      pkg = new Uint8Array(await r.arrayBuffer());
+    }
+    if (productOf(pkg) !== meta.product) { sayK("badpkg", "", true); return; }
+    image = logicalImage(pkg);
+    sayK("ready", meta.version);
+    lock(false);
+  } catch (e) { sayK("loadfail", e.message, true); }
+})();
+
+async function midi() {
+  try { return await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { sayK("denied", "", true); return null; }
+}
+
+$("check").addEventListener("click", async () => {
+  if (busy) return;
+  const m = await midi();
+  if (!m) return;
+  lock(true);
+  try {
+    const dev = await new Updater(m, log).find(null);
+    if (!dev) { whoKey = null; $("who").textContent = t("notfound"); }
+    else {
+      dev.link.close();
+      whoId = dev.id.text;
+      whoKey = /^ota-/i.test(dev.id.model) ? "whoOta" : whoId === meta.product ? "whoMine"
+             : sameModel(dev.id.model, meta.product.split("_")[0]) ? "whoFm1" : "whoOther";
+      $("who").textContent = whoId + t(whoKey);
+    }
+  } catch (e) { $("who").textContent = t("error") + e.message; }
+  lock(false);
+});
+
+async function run(img, product, doneKey) {
+  const m = await midi();
+  if (!m) return;
+  lock(true);
+  $("after").classList.remove("on");
+  bar(0);
+  try {
+    const up = new Updater(m, log);
+    const step = (k, a) => {
+      log(`${k} ${a ?? ""}`);
+      if (k === "start") sayK("start");
+      if (k === "verify") { sayK("verify"); bar(Math.min(8, a / 9)); }
+      if (k === "loader") sayK("loader");
+      if (k === "write") { sayK("write"); bar(8 + Math.min(90, (a * 512 / img.length) * 90)); }
+      if (k === "reboot") sayK("reboot");
+      if (k === "done") bar(100);
+    };
+    const ota = await up.find((id) => /^ota-/i.test(id.model));
+    let ok = true;
+    if (ota) { ota.link.close(); ok = await up.resume(img, step, product); }
+    else await up.install(img, product, step);
+    sayK(ok ? doneKey : "stopped", "", !ok);
+    if (ok && doneKey === "done") $("after").classList.add("on");
+  } catch (e) {
+    if (e && e.code && TEXT[lang][e.code]) sayK(e.code, e.code === "mismatch" ? (e.detail || "") : "", true);
+    else sayK("error", e && e.message, true);
+    log(String(e && e.stack || e));
+  }
+  lock(false);
+}
+
+$("go").addEventListener("click", () => { if (!busy && image && confirm(t("confirm"))) run(image, meta.product, "done"); });
+
+</script>
+</body>
+</html>

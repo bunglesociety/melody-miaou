@@ -4,23 +4,22 @@
 
 ![The title](docs/img/title.png) ![A bird to play back](docs/img/bird.png) ![A boss](docs/img/boss.png) ![The studio](docs/img/studio.png)
 
-**EN** · A game for the **M-VAVE FM-1**, imagined by Théo and made with his father, the composer Alexis Arakis
+**EN** · A game for the **M-VAVE FM-1**, imagined by Théo and his dad
 ([Bungle Society](https://www.youtube.com/@bunglesociety)). An island of melodies seen from above, screen by screen,
 in four retro greens. Birds close the ways: they sing, the keys light up, you play it back and they fly off. Six
 regions, six musical bosses to beat in a dance battle, six chord styles to learn, hidden scores, and a real 4-track
 sequencer, the studio, to make your own music for the game. Everything plays on an 8-bit chip sound.
 
-**FR** · Un jeu pour le **M-VAVE FM-1**, imaginé par Théo et fait avec son père, le compositeur Alexis Arakis
+**FR** · Un jeu pour le **M-VAVE FM-1**, imaginé par Théo et son papa
 ([Bungle Society](https://www.youtube.com/@bunglesociety)). Une île des mélodies vue de dessus, écran par écran, en
 quatre verts rétro. Des oiseaux ferment les passages : ils chantent, les touches s'allument, tu rejoues et ils
 s'envolent. Six régions, six boss musicaux à battre en battle de danse, six styles en accords à apprendre, des
 partitions cachées, et un vrai séquenceur 4 pistes, le studio, pour faire ta propre musique du jeu. Tout joue sur un son
 de puce 8 bits.
 
-> **Older FM-1 units only / Anciens FM-1 seulement.** Not compatible with new-chip FM-1 units (the M-VAVE logo printed
-> on the front): untested there, saves may be lost and the unit may need a USB rescue. / Pas compatible avec les FM-1
-> à nouvelle puce (logo M-VAVE imprimé sur la face avant) : non testé dessus, les sauvegardes peuvent s'y perdre et le
-> FM-1 peut demander un sauvetage USB.
+> **Tested on older FM-1 units only / Testé sur les anciens FM-1 seulement.** On new-chip units (the M-VAVE logo
+> printed on the front) it may work but is untested: at your own risk. / Sur les FM-1 à nouvelle puce (logo M-VAVE
+> imprimé sur la face avant), il pourrait fonctionner mais n'a pas été testé : à tes risques.
 
 ## Install / Installer
 
@@ -35,7 +34,7 @@ The package is also on the [Releases](https://github.com/bunglesociety/melody-mi
 
 | File | SHA-256 |
 |---|---|
-| `melody-miaou-fm1-2.8.2.fwsc` | `e5a574a593186566aee072f5e21ad21ac30d33b82ec9ceb4fc6f959be285456a` |
+| `melody-miaou-fm1-2.8.4.fwsc` | `14b615b4510c86f4c11afb23590449a40a93d1041af9ee1430b882279168193f` |
 
 Installing replaces the M-VAVE firmware; its presets are lost. To go back: M-VAVE's updater with the official firmware
 (its settings may need setting again, as with the other Felucca-based firmwares). Unofficial beta, no warranty: you
@@ -72,7 +71,7 @@ toolchain and the AC79 SDK (see `fm1/BUILDING.md`). The game is the `fm1m` board
 
 The code is free software, **GPL-3.0-only** ([LICENSE](LICENSE)); the parts from others keep their licences
 (`fm1/LICENSING.md`, `fm1/CREDITS.md`). **The music is not under the GPL**: the title theme and the game's songs are
-Alexis Arakis's compositions. See [MUSIC.md](MUSIC.md). All the pictures were drawn for this game.
+his dad's compositions. See [MUSIC.md](MUSIC.md). All the pictures were drawn for this game, pixel by pixel in its source (`fm1/tools/gen_mm.py`, `fm1/tools/mm_isle.py`); the pixel letters are the [Silkscreen](https://github.com/googlefonts/silkscreen) font by Jason Kottke (SIL OFL 1.1).
 
 Based on [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita (@kurogedelic),
 [Hügelton Instruments](https://hugelton.com). Heartfelt thanks to him. M-VAVE and FM-1 are trademarks of their

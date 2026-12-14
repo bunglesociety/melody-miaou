@@ -527,7 +527,7 @@ static void do_room(void)
         int r, missed = 0;
         static int hit_done;
         for (r = 0; r < 40 && mm.st == ST_PLAY; r++) {
-            if (n == 20u && !hit_done) {                                     /* a minion touches him: that phrase again */
+            if (n == 20u && !hit_done) {                                     /* a minion touches him: NORMAL, the phrase just won again */
                 uint32_t ph0, h0 = mm.dodge_hits;
                 if (wait_for(c_dodging, 15000)) {
                     ph0 = mm.ph;
@@ -539,18 +539,30 @@ static void do_room(void)
                     mm.minvx[0] = mm.minvy[0] = 0;
                     run(60);
                     mm.test_safe = 1;
-                    if (mm.dodge_hits != h0 + 1u || mm.dodge_ms || mm.ph != ph0)
+                    if (mm.dodge_hits != h0 + 1u || mm.dodge_ms || mm.ph != (mm.opt_lights >= 2u ? 0u : mm.opt_lights == 1u && ph0 ? ph0 - 1u : ph0))
                         FAIL("dodge: touched (hits %u ms %u ph %u/%u)", mm.dodge_hits, mm.dodge_ms, mm.ph, ph0);
                     hit_done = 1;
                 }
             }
             if (!wait_for(c_battle_listen, 15000)) break;
+            if (mm.dodge_ms) FAIL("screen %u: listening while dodging", n);
             if (r == 0) { snprintf(nm, sizeof nm, "r%02u_boss", n); shot(nm); }
             if (n == 13u && !missed && mm.ph == 1u) {                        /* FACILE: a miss, the same phrase again */
                 mm.opt_lights = 0;
                 key(lowkey(mm.play[0]) + 1u);
                 run(300);
                 if (mm.ph != 1u) FAIL("FACILE: a miss, the boss went back (%u)", mm.ph);
+                if (!wait_for(c_battle_listen, 15000) || !(host_keys_lit() & mm.play[0]) || mel_help() != mm.play[0])
+                    FAIL("FACILE: a boss phrase missed, its first note not lit and waiting (2.8.4)");
+                else {
+                    key(lowkey(mm.play[0]));
+                    run(200);
+                    if (mm.nplay > 1u && mel_help() != mm.play[mm.pos]) FAIL("FACILE: the boss, the next note not lit");
+                    play_steps(mm.play + mm.pos, mm.nplay - mm.pos);
+                    run(300);
+                    if (mm.ph != 2u) FAIL("FACILE: the boss phrase, played note by note, not won (%u)", mm.ph);
+                    else printf("boss note by note ok\n");
+                }
                 mm.opt_lights = 1;
                 missed = 1;
                 continue;
@@ -632,6 +644,41 @@ int main(int argc, char **argv)
     fm1_ms = 1000;
     m1_init();
     m1_boot();
+    if (getenv("HUMAN")) {                     /* the first boss, played like a person: the notes right after its song */
+        uint32_t w, lv, b = 0, ok = 1;
+        for (w = 0; w < 100u && mm.st != ST_TITLE; w++) run(100);
+        for (w = 0; w < IS_NROOM; w++) if (IS_ROOM[w].boss && IS_ROOM[w].region == 0u) { b = w; break; }
+        for (lv = 0; lv < 3u; lv++) {
+            uint32_t ph, tries;
+            mm.opt_lights = (uint8_t)lv;
+            mm_go(ST_PLAY);
+            room_enter(b, -1);
+            mm.test_safe = 1;
+            for (ph = 0, tries = 0; mm.st == ST_PLAY && tries < 30u; tries++) {
+                uint32_t t0 = fm1_ms, j, p0 = mm.ph;
+                while (!(mm.ms == MMS_SING && mm.door == DOOR_BOSS) && mm.st == ST_PLAY && fm1_ms - t0 < 20000u) run(15);
+                if (mm.st != ST_PLAY) break;
+                if (fm1_ms - t0 >= 20000u) { if (mm.ms==MMS_LISTEN && mm.door==DOOR_FINISH) { chord(mm.play[0]); run(3000); } break; }
+                while (mv.busy) run(15);
+                run(400);                                         /* (a person: hears it, then plays at once) */
+                for (j = 0; j < mm.nplay && j < 16u; j++) {
+                    uint32_t m = mm.play[j];
+                    if (!m) break;
+                    key(lowkey(m));
+                }
+                run(200);
+                printf("  level %u: phrase %u played %s (ph %u -> %u, dodging %u)\n", lv, p0, mm.ph > p0 ? "WON" : "IGNORED", p0, mm.ph, mm.dodge_ms != 0);
+                if (mm.ph <= p0) { ok = 0; break; }
+                ph = mm.ph;
+            }
+            while (mm.st == ST_PLAY && mm.ms != MMS_LISTEN) run(15);
+            if (mm.st == ST_PLAY && mm.door == DOOR_FINISH) { chord(mm.play[0]); run(4000); }
+            printf("level %u: %s\n", lv, mm.st == ST_DONE ? "boss beaten" : "NOT beaten");
+            if (mm.st != ST_DONE) ok = 0;
+            mm.beaten = 0;
+        }
+        return ok ? 0 : 1;
+    }
     if (getenv("ENDCLIP")) {                                                 /* the end, filmed: clips/fin.mp4 */
         uint32_t w;
         for (w = 0; w < 100u && mm.st != ST_TITLE; w++) run(100);

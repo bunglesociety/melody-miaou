@@ -178,11 +178,12 @@ static struct {
     uint32_t tick;
     uint8_t dirty;
     uint8_t test_safe;             /* (the host's robot: the enemies harmless) */
-    /* the boss's minions: after it sings, the cat dodges them, then answers */
+    /* the boss's minions: after each phrase played back, the cat dodges them (2.8.3) */
     uint32_t dodge_ms;             /* the dodge ends (0: none) */
     uint32_t dodge_t0;             /* .. began (harmless for a moment) */
     uint32_t dodge_last;           /* their last move */
     uint8_t dodged;                /* this phrase: done */
+    uint8_t boss_help;             /* FACILE, a boss phrase missed: note by note (2.8.4) */
     uint8_t nmin;
     int16_t minx[6], miny[6], minvx[6], minvy[6];   /* px x16, px/s x16 */
     uint16_t dodges, dodge_hits;   /* (counted, for the robot) */
@@ -751,6 +752,8 @@ static void room_enter(uint32_t n, int32_t side)                             /* 
     }
     mm.dodge_ms = 0;
     mm.nmin = 0;
+    mm.dodged = 1;                                         /* (2.8.3: no dodge owed before the first phrase) */
+    mm.boss_help = 0;
     mm.ph = 0;
     mm.vs_done = 0;
     mm.vs_ms = 0;
@@ -951,19 +954,7 @@ static void mel_tick(void)
         break;
     case MMS_SING:
         mm.sung = (uint8_t)(mv.i + (mv.phase == 1u));
-        if (!mv.busy && mm.door == DOOR_BOSS && mm.battle) {                 /* the boss's phrase sung: dodge first */
-            if (!mm.dodged) {
-                dodge_start();
-                break;
-            }
-            if (mm.dodge_ms) {
-                if ((int32_t)(fm1_ms - mm.dodge_ms) < 0)
-                    break;
-                mm.dodge_ms = 0;
-                mm.nmin = 0;
-            }
-        }
-        if (!mv.busy) {
+        if (!mv.busy) {                                                      /* (2.8.3: the boss too, answered at once) */
             mm.ms = MMS_LISTEN;
             mm.pos = 0;
             mm.held = 0;
@@ -1062,7 +1053,7 @@ static void lock_sing(uint32_t i)
 }
 
 /* ------------------------------------------------------------ the boss: a dance battle */
-/* the dodge: the boss throws its minions, the cat walks out of their way (the keys rest), then answers */
+/* the dodge: the boss throws its minions, the cat walks out of their way (the keys rest), then the next phrase */
 static void dodge_start(void)
 {
     uint32_t r = rm.R->region % IS_NREGION, i, n, sp, seed = fm1_ms * 2654435761u;
@@ -1113,15 +1104,18 @@ static void battle_sing(void)
         mel_chord(DOOR_FINISH, style_chord(rm.R->region + 1u));
         return;
     }
-    mm.dodged = 0;
     mel_begin(DOOR_BOSS, GK_R, P->k, P->n, P->k, P->n);
+    if (mm.boss_help && mm.opt_lights == 0u)                /* (FACILE, missed: the keys light one by one and wait) */
+        mm.errs = 1;
 }
-static void battle_phrase_won(void)
-{
+static void battle_phrase_won(void)                       /* 2.8.3: a phrase played back, then the boss throws its */
+{                                                          /* minions and the cat dodges them, then the next phrase */
     mm.ph++;
+    mm.boss_help = 0;
     mm.boss_hit = 16;
     mm.dance = 1;
     mm_jingle();
+    mm.dodged = 0;                                         /* (a dodge owed) */
     mm.battle_ms = fm1_ms + 1300u;
 }
 static void life_lost(void)                                /* touched: DIFFICILE, a life (none left: from the start) */
@@ -1135,10 +1129,13 @@ static void life_lost(void)                                /* touched: DIFFICILE
     if (!mm.lives)
         mm.over_ms = fm1_ms | 1u;
 }
-static void dodge_hit(void)                                                  /* touched: that phrase again */
-{                                                                            /* (DIFFICILE: from the first, a life) */
+static void dodge_hit(void)                                /* touched: FACILE, the dodge again; NORMAL, the phrase just */
+{                                                          /* won again; DIFFICILE, from the first one and a life */
     if (mm.opt_lights >= 2u)
         mm.ph = 0;
+    else if (mm.opt_lights == 1u && mm.ph)
+        mm.ph--;
+    mm.dodged = mm.opt_lights == 0u ? 0u : 1u;
     life_lost();
     mm.dodge_ms = 0;
     mm.nmin = 0;
@@ -1153,8 +1150,10 @@ static void dodge_hit(void)                                                  /* 
 }
 static void battle_miss(void)                                                /* a wrong note: from the first phrase */
 {
-    if (mm.opt_lights)                                                       /* (FACILE: that phrase again) */
-        mm.ph = 0;
+    if (mm.opt_lights)                                                       /* (FACILE: that phrase again, */
+        mm.ph = 0;                                                           /*  now note by note) */
+    else
+        mm.boss_help = 1;
     mm.boss_laugh = 30;
     mm.ms = MMS_OFF;
     mm.door = -1;
@@ -1880,6 +1879,12 @@ static void mm_tick(void)
             if (mm.dodge_ms) {                                               /* (between: the cat dodges) */
                 mm_move();
                 dodge_tick();
+                if (mm.dodge_ms && (int32_t)(now - mm.dodge_ms) >= 0) {     /* (dodged: the next phrase) */
+                    mm.dodge_ms = 0;
+                    mm.nmin = 0;
+                    mm.qx = mm.qy = 0;
+                    mm.battle_ms = now + 700u;
+                }
                 break;
             }
             mm.qx = mm.qy = 0;
@@ -1891,8 +1896,12 @@ static void mm_tick(void)
             }
             if (mm.vs_ms && (int32_t)(now - mm.vs_ms) >= 0)
                 mm.vs_ms = 0;
-            if (mm.ms == MMS_OFF && (int32_t)(now - mm.battle_ms) >= 0)
-                battle_sing();
+            if (mm.ms == MMS_OFF && (int32_t)(now - mm.battle_ms) >= 0) {
+                if (!mm.dodged)
+                    dodge_start();
+                else
+                    battle_sing();
+            }
             break;
         }
         if (mm.ms != MMS_OPEN && mm.ms != MMS_DANCE && mm.hurt < 20u) {
@@ -2014,7 +2023,7 @@ static void mm_tick(void)
  * (the noise); 16 steps each (16ths). K1 the step, K2 the part, a key (or a chord) writes the step and goes on, EDIT
  * clears it, SCL twice clears the part, K3 the tempo, K4 a style's accompaniment (chords, bass, drums), PLAY plays,
  * REC writes the keys as it plays, SAVE keeps the song (one of Felucca's four projects), ARP the next song. It follows
- * a MIDI clock (USB or TRS: an EP-40, a DAW) by itself, and its notes go out on USB MIDI. */
+ * a MIDI clock (USB or TRS: a drum machine, a DAW) by itself, and its notes go out on USB MIDI. */
 static const uint8_t ST_SND[4] = {5, 6, 8, 10};           /* eng_lofi.c: MM CARRE, MM FIN, MM BASSE, MM BRUIT */
 static const int16_t ST_DB[4] = {-120, -160, -100, -120};  /* their levels, dB x10 from the default */
 static uint8_t st_put_pending;
